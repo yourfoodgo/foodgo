@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodGo — America's Finest Bites</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --red: #C8102E; --cream: #FDF6EC; --gold: #D4A017;
+  --dark: #1A1209; --charcoal: #2E2416; --smoke: #F5EDE0;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--cream); color: var(--dark); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 4rem;
+  background: rgba(253,246,236,0.93);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(200,16,46,0.12);
+}
+.logo { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 900; color: var(--dark); }
+.logo span { color: var(--red); }
+nav ul { list-style: none; display: flex; gap: 2.5rem; }
+nav ul a { text-decoration: none; color: var(--charcoal); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; position: relative; padding-bottom: 2px; transition: color 0.2s; }
+nav ul a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 0; height: 2px; background: var(--red); transition: width 0.3s; }
+nav ul a:hover { color: var(--red); }
+nav ul a:hover::after { width: 100%; }
+.nav-cta { background: var(--red) !important; color: #fff !important; padding: 0.5rem 1.4rem !important; border-radius: 3px; }
+.nav-cta::after { display: none !important; }
+
+/* FOOD CELLS — emoji on dark gradient bg */
+.food-cell {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  transition: transform 0.5s ease;
+}
+.food-cell:hover { transform: scale(1.05); }
+.food-cell .em {
+  position: relative; z-index: 2;
+  filter: drop-shadow(0 6px 20px rgba(0,0,0,0.5));
+  transition: transform 0.4s ease;
+  display: block; line-height: 1;
+}
+.food-cell:hover .em { transform: scale(1.12) rotate(-4deg); }
+
+.fc-burger  { background: radial-gradient(ellipse at 40% 55%, #904020 0%, #3D1808 55%, #150802 100%); }
+.fc-pizza   { background: radial-gradient(ellipse at 50% 40%, #B83A12 0%, #6A1A06 55%, #220804 100%); }
+.fc-ribs    { background: radial-gradient(ellipse at 55% 50%, #701A1A 0%, #3A0C0C 55%, #130404 100%); }
+.fc-wings   { background: radial-gradient(ellipse at 45% 55%, #B85010 0%, #6A2808 55%, #220C03 100%); }
+.fc-mac     { background: radial-gradient(ellipse at 50% 50%, #C89010 0%, #7A5808 55%, #281E03 100%); }
+.fc-cake    { background: radial-gradient(ellipse at 50% 40%, #B84060 0%, #701830 55%, #22060F 100%); }
+.fc-lobster { background: radial-gradient(ellipse at 50% 50%, #A02818 0%, #601210 55%, #1E0604 100%); }
+.fc-steak   { background: radial-gradient(ellipse at 55% 45%, #804010 0%, #481C06 55%, #180803 100%); }
+.fc-pancake { background: radial-gradient(ellipse at 50% 40%, #C08010 0%, #785008 55%, #281A03 100%); }
+.fc-hero1   { background: linear-gradient(145deg, #904020 0%, #3D1808 60%, #150802 100%); }
+.fc-hero2   { background: linear-gradient(145deg, #B83A12 0%, #6A1A06 100%); }
+.fc-hero3   { background: linear-gradient(145deg, #701A1A 0%, #3A0C0C 100%); }
+.fc-about   { background: linear-gradient(160deg, #130404 0%, #3D1808 45%, #701A1A 100%); }
+
+/* HERO */
+.hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; padding-top: 80px; overflow: hidden; }
+.hero-left { display: flex; flex-direction: column; justify-content: center; padding: 6rem 3rem 6rem 4rem; }
+.hero-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red); margin-bottom: 1.5rem; }
+.hero-tag::before { content: ''; display: block; width: 28px; height: 2px; background: var(--red); }
+.hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(3.2rem, 5.5vw, 5.8rem); font-weight: 900; line-height: 0.95; margin-bottom: 1.5rem; }
+.hero h1 em { font-style: italic; color: var(--red); display: block; }
+.hero-desc { font-size: 1rem; line-height: 1.75; color: #5a4a38; max-width: 420px; margin-bottom: 2.5rem; font-weight: 300; }
+.hero-btns { display: flex; gap: 1rem; align-items: center; }
+.btn-primary { background: var(--red); color: #fff; padding: 0.9rem 2.2rem; border: none; border-radius: 3px; font-family: 'Barlow', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; transition: background 0.2s, transform 0.15s; }
+.btn-primary:hover { background: #a50d25; transform: translateY(-2px); }
+.btn-ghost { color: var(--dark); text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 0.5rem; transition: gap 0.2s; }
+.btn-ghost:hover { gap: 0.9rem; }
+.hero-stats { display: flex; gap: 2.5rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid rgba(0,0,0,0.08); }
+.stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 2.2rem; font-weight: 900; color: var(--dark); }
+.stat-val span { color: var(--red); }
+.stat-lbl { font-size: 0.72rem; color: #7a6a58; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+.hero-right { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; background: #111; }
+.hero-cell { overflow: hidden; }
+.hero-cell.big { grid-row: 1 / 3; }
+.hero-cell .food-cell { height: 100%; min-height: 180px; font-size: 6rem; }
+.hero-badge { position: absolute; bottom: 2rem; left: 2rem; z-index: 10; background: var(--red); color: #fff; padding: 1rem 1.4rem; border-radius: 4px; box-shadow: 0 12px 40px rgba(200,16,46,0.45); animation: float 3s ease-in-out infinite; }
+.hero-badge strong { font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem; font-weight: 900; display: block; line-height: 1; }
+.hero-badge small { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+/* MARQUEE */
+.marquee-wrap { background: var(--red); overflow: hidden; padding: 0.85rem 0; }
+.marquee-track { display: flex; animation: marquee 24s linear infinite; white-space: nowrap; }
+.marquee-track span { color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 2rem; }
+.marquee-track .dot { color: rgba(255,255,255,0.4); padding: 0 0.4rem; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* SECTION HEADER */
+.section-header { text-align: center; margin-bottom: 3.5rem; }
+.section-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--red); margin-bottom: 0.8rem; }
+.section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; color: var(--dark); line-height: 1.1; }
+.section-title em { font-style: italic; color: var(--red); }
+.section-sub { font-size: 1rem; color: #6a5a48; font-weight: 300; max-width: 500px; margin: 1rem auto 0; line-height: 1.7; }
+
+/* MENU */
+.menu-section { padding: 7rem 4rem; background: var(--cream); position: relative; overflow: hidden; }
+.menu-section::before { content:'MENU'; position:absolute; font-family:'Barlow Condensed',sans-serif; font-size:18vw; font-weight:900; color:rgba(0,0,0,0.024); top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none; white-space:nowrap; }
+.menu-tabs { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 3rem; flex-wrap: wrap; }
+.tab-btn { padding: 0.55rem 1.6rem; border: 2px solid rgba(0,0,0,0.12); background: transparent; border-radius: 50px; font-family: 'Barlow', sans-serif; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; color: var(--charcoal); transition: all 0.2s; }
+.tab-btn.active, .tab-btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.8rem; max-width: 1200px; margin: 0 auto; }
+.menu-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.07); transition: transform 0.3s, box-shadow 0.3s; }
+.menu-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(0,0,0,0.13); }
+.card-img { height: 200px; overflow: hidden; position: relative; }
+.card-img .food-cell { font-size: 5.5rem; height: 200px; }
+.card-badge { position: absolute; top: 1rem; left: 1rem; z-index: 3; background: var(--red); color: #fff; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.28rem 0.7rem; border-radius: 2px; }
+.card-body { padding: 1.4rem 1.5rem; }
+.card-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--dark); margin-bottom: 0.4rem; }
+.card-desc { font-size: 0.84rem; color: #7a6a58; line-height: 1.55; margin-bottom: 1rem; }
+.card-footer { display: flex; justify-content: space-between; align-items: center; }
+.card-price { font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--red); }
+.card-add { width: 36px; height: 36px; border-radius: 50%; background: var(--dark); border: none; color: #fff; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.15s; }
+.card-add:hover { background: var(--red); transform: scale(1.12); }
+
+/* ABOUT */
+.about-section { display: grid; grid-template-columns: 1fr 1fr; min-height: 580px; }
+.about-visual { position: relative; overflow: hidden; }
+.about-visual .food-cell { height: 100%; min-height: 580px; font-size: 9rem; }
+.about-visual::after { content:''; position:absolute; inset:0; background:linear-gradient(to right, transparent 40%, #1A1209); }
+.about-content { padding: 6rem 4rem 6rem 3rem; display: flex; flex-direction: column; justify-content: center; background: var(--dark); }
+.about-content .section-tag { color: var(--gold); }
+.about-content .section-title { color: var(--cream); text-align: left; }
+.about-content .section-title em { color: var(--gold); }
+.about-content p { font-size: 0.95rem; line-height: 1.8; color: rgba(253,246,236,0.7); font-weight: 300; margin-top: 1.2rem; max-width: 480px; }
+.about-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.about-list li { list-style: none; display: flex; gap: 0.8rem; font-size: 0.9rem; color: rgba(253,246,236,0.78); align-items: flex-start; }
+.about-list li::before { content:'★'; color: var(--gold); font-size: 0.7rem; margin-top: 3px; flex-shrink: 0; }
+
+/* SPECIALS */
+.specials { padding: 7rem 4rem; background: var(--smoke); }
+.specials-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+.special-card { border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; }
+.special-card .food-cell { min-height: 340px; font-size: 7rem; }
+.special-card::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(20,10,4,0.92) 0%, rgba(20,10,4,0.15) 55%, transparent 100%); pointer-events:none; }
+.special-info { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 1.8rem; }
+.special-label { display: inline-block; background: var(--gold); color: var(--dark); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.25rem 0.6rem; border-radius: 2px; margin-bottom: 0.6rem; }
+.special-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: #fff; line-height: 1.2; }
+.special-card.tall .special-name { font-size: 2rem; }
+.special-price { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 900; color: var(--gold); margin-top: 0.4rem; }
+
+/* REVIEWS */
+.reviews { padding: 7rem 4rem; background: var(--cream); }
+.reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+.review-card { background: #fff; padding: 2rem; border-radius: 8px; border-left: 4px solid var(--red); box-shadow: 0 2px 16px rgba(0,0,0,0.06); transition: transform 0.3s; }
+.review-card:hover { transform: translateY(-4px); }
+.stars { color: var(--gold); font-size: 1rem; margin-bottom: 0.8rem; }
+.review-text { font-size: 0.9rem; color: #4a3a2a; line-height: 1.75; font-style: italic; margin-bottom: 1.2rem; }
+.reviewer { display: flex; align-items: center; gap: 0.8rem; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+.reviewer-name { font-weight: 600; font-size: 0.88rem; color: var(--dark); }
+.reviewer-loc { font-size: 0.75rem; color: #8a7a68; }
+
+/* CTA */
+.cta-banner { background: var(--red); padding: 5rem 4rem; text-align: center; position: relative; overflow: hidden; }
+.cta-deco { position: absolute; font-size: 15rem; opacity: 0.07; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.cta-deco.l { left: 4%; }
+.cta-deco.r { right: 4%; }
+.cta-banner h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 4rem); font-weight: 900; color: #fff; line-height: 1.1; margin-bottom: 1rem; position: relative; }
+.cta-banner p { color: rgba(255,255,255,0.8); font-size: 1rem; margin-bottom: 2.5rem; font-weight: 300; position: relative; }
+.btn-white { background: #fff; color: var(--red); padding: 1rem 2.8rem; border: none; border-radius: 3px; font-family: 'Barlow', sans-serif; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; display: inline-block; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 6px 24px rgba(0,0,0,0.18); position: relative; }
+.btn-white:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(0,0,0,0.22); }
+
+/* FOOTER */
+footer { background: var(--dark); color: rgba(253,246,236,0.6); padding: 4rem 4rem 2rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+.footer-brand .logo { font-size: 1.8rem; display: block; margin-bottom: 0.8rem; }
+.footer-brand p { font-size: 0.85rem; line-height: 1.7; max-width: 260px; }
+.footer-col h4 { color: var(--cream); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 1.2rem; }
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.5rem; }
+.footer-col ul a { color: rgba(253,246,236,0.5); text-decoration: none; font-size: 0.87rem; transition: color 0.2s; }
+.footer-col ul a:hover { color: var(--gold); }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+.footer-bottom p { font-size: 0.8rem; }
+.social-links { display: flex; gap: 0.8rem; }
+.social-links a { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; color: rgba(253,246,236,0.5); font-size: 0.8rem; text-decoration: none; transition: all 0.2s; }
+.social-links a:hover { border-color: var(--red); color: var(--red); }
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  nav { padding: 1rem 1.5rem; }
+  nav ul { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { height: 55vw; min-height: 260px; }
+  .hero-left { padding: 4rem 1.5rem 3rem; }
+  .about-section { grid-template-columns: 1fr; }
+  .about-visual .food-cell { min-height: 260px; font-size: 7rem; }
+  .about-content { padding: 3rem 1.5rem; }
+  .specials-grid { grid-template-columns: 1fr; }
+  .reviews-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .menu-section, .specials, .reviews, .cta-banner { padding: 4rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Food<span>Go</span></div>
+  <ul>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#specials">Specials</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact" class="nav-cta">Order Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-tag">🇺🇸 Authentic American Flavors</span>
+    <h1>Bold Bites,<br><em>Real Taste.</em></h1>
+    <p class="hero-desc">From smoky BBQ ribs to New York-style pizza, we bring America's most iconic dishes straight to your table — crafted with love and fired with passion.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#about" class="btn-ghost">Our Story →</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">50<span>+</span></div><div class="stat-lbl">Iconic Dishes</div></div>
+      <div><div class="stat-val">12<span>k</span></div><div class="stat-lbl">Happy Guests</div></div>
+      <div><div class="stat-val">4.9<span>★</span></div><div class="stat-lbl">Avg. Rating</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-cell big">
+      <div class="food-cell fc-burger"><span class="em" style="font-size:8rem">🍔</span></div>
+    </div>
+    <div class="hero-cell">
+      <div class="food-cell fc-pizza"><span class="em" style="font-size:5.5rem">🍕</span></div>
+    </div>
+    <div class="hero-cell">
+      <div class="food-cell fc-ribs"><span class="em" style="font-size:5.5rem">🥩</span></div>
+    </div>
+    <div class="hero-badge">
+      <strong>#1</strong>
+      <small>in Town</small>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>Smash Burgers</span><span class="dot">✦</span><span>BBQ Ribs</span><span class="dot">✦</span><span>NY-Style Pizza</span><span class="dot">✦</span><span>Buffalo Wings</span><span class="dot">✦</span><span>Lobster Rolls</span><span class="dot">✦</span><span>Mac &amp; Cheese</span><span class="dot">✦</span><span>Philly Cheesesteak</span><span class="dot">✦</span><span>Clam Chowder</span><span class="dot">✦</span>
+    <span>Smash Burgers</span><span class="dot">✦</span><span>BBQ Ribs</span><span class="dot">✦</span><span>NY-Style Pizza</span><span class="dot">✦</span><span>Buffalo Wings</span><span class="dot">✦</span><span>Lobster Rolls</span><span class="dot">✦</span><span>Mac &amp; Cheese</span><span class="dot">✦</span><span>Philly Cheesesteak</span><span class="dot">✦</span><span>Clam Chowder</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="section-header">
+    <span class="section-tag">What We Serve</span>
+    <h2 class="section-title">America's <em>Finest</em></h2>
+    <p class="section-sub">Every dish is a love letter to American culinary culture — bold, hearty, and unforgettable.</p>
+  </div>
+  <div class="menu-tabs">
+    <button class="tab-btn active">All</button>
+    <button class="tab-btn">Burgers</button>
+    <button class="tab-btn">Pizza</button>
+    <button class="tab-btn">BBQ</button>
+    <button class="tab-btn">Sides</button>
+    <button class="tab-btn">Desserts</button>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card reveal">
+      <div class="card-img">
+        <div class="food-cell fc-burger"><span class="em" style="font-size:5rem">🍔</span></div>
+        <span class="card-badge">Best Seller</span>
+      </div>
+      <div class="card-body">
+        <div class="card-name">The Classic Smash</div>
+        <div class="card-desc">Double smash patty, American cheese, caramelized onions, secret sauce on a brioche bun.</div>
+        <div class="card-footer"><span class="card-price">$14.99</span><button class="card-add">+</button></div>
+      </div>
+    </div>
+    <div class="menu-card reveal">
+      <div class="card-img">
+        <div class="food-cell fc-pizza"><span class="em" style="font-size:5rem">🍕</span></div>
+        <span class="card-badge">Fan Favorite</span>
+      </div>
+      <div class="card-body">
+        <div class="card-name">New York Margherita</div>
+        <div class="card-desc">Hand-tossed 18" crust, San Marzano tomatoes, fresh mozzarella and basil.</div>
+        <div class="card-footer"><span class="card-price">$22.99</span><button class="card-add">+</button></div>
+      </div>
+    </div>
+    <div class="menu-card reveal">
+      <div class="card-img">
+        <div class="food-cell fc-ribs"><span class="em" style="font-size:5rem">🥩</span></div>
+        <span class="card-badge">Slow Smoked</span>
+      </div>
+      <div class="card-body">
+        <div class="card-name">St. Louis Ribs</div>
+        <div class="card-desc">12-hour smoked pork ribs, house BBQ glaze, coleslaw and fresh cornbread.</div>
+        <div class="card-footer"><span class="card-price">$29.99</span><button class="card-add">+</button></div>
+      </div>
+    </div>
+    <div class="menu-card reveal">
+      <div class="card-img">
+        <div class="food-cell fc-wings"><span class="em" style="font-size:5rem">🍗</span></div>
+        <span class="card-badge">Spicy 🌶️</span>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Buffalo Wings</div>
+        <div class="card-desc">Crispy wings tossed in signature buffalo sauce, blue cheese dip and celery sticks.</div>
+        <div class="card-footer"><span class="card-price">$16.99</span><button class="card-add">+</button></div>
+      </div>
+    </div>
+    <div class="menu-card reveal">
+      <div class="card-img">
+        <div class="food-cell fc-mac"><span class="em" style="font-size:5rem">🧀</span></div>
+        <span class="card-badge">Comfort Food</span>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Loaded Mac &amp; Cheese</div>
+        <div class="card-desc">Five-cheese blend, crispy bacon bits, jalapeños and golden panko crust.</div>
+        <div class="card-footer"><span class="card-price">$13.99</span><button class="card-add">+</button></div>
+      </div>
+    </div>
+    <div class="menu-card reveal">
+      <div class="card-img">
+        <div class="food-cell fc-cake"><span class="em" style="font-size:5rem">🍰</span></div>
+        <span class="card-badge">Dessert</span>
+      </div>
+      <div class="card-body">
+        <div class="card-name">NY Cheesecake</div>
+        <div class="card-desc">Classic New York style, graham cracker crust, strawberry compote and whipped cream.</div>
+        <div class="card-footer"><span class="card-price">$9.99</span><button class="card-add">+</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+  <div class="about-visual">
+    <div class="food-cell fc-about"><span class="em" style="font-size:9rem">🍽️</span></div>
+  </div>
+  <div class="about-content">
+    <span class="section-tag">Our Story</span>
+    <h2 class="section-title">Feeding <em>America's</em><br>Soul Since 2010</h2>
+    <p>FoodGo was born from a simple belief: that the greatest food on earth has always been American. From Southern BBQ pits to New England clam shacks, we bring those flavors under one roof.</p>
+    <p>Every ingredient is sourced from local farms, every recipe perfected over thousands of iterations, and every plate served with the pride of a nation that knows how to eat well.</p>
+    <ul class="about-list">
+      <li>Fresh, locally sourced ingredients every single day</li>
+      <li>50+ authentic American regional recipes</li>
+      <li>Veteran chefs with 10+ years of experience</li>
+      <li>Open kitchen — you see exactly how we cook</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SPECIALS -->
+<section class="specials" id="specials">
+  <div class="section-header">
+    <span class="section-tag">This Week</span>
+    <h2 class="section-title">Chef's <em>Specials</em></h2>
+    <p class="section-sub">Limited-time features inspired by America's regional food traditions.</p>
+  </div>
+  <div class="specials-grid">
+    <div class="special-card tall reveal">
+      <div class="food-cell fc-lobster"><span class="em" style="font-size:8rem">🦞</span></div>
+      <div class="special-info">
+        <span class="special-label">⭐ Chef's Pick</span>
+        <div class="special-name">New England<br>Lobster Roll</div>
+        <div class="special-price">$36.99</div>
+      </div>
+    </div>
+    <div class="special-card reveal">
+      <div class="food-cell fc-steak"><span class="em" style="font-size:5.5rem">🥪</span></div>
+      <div class="special-info">
+        <span class="special-label">🔥 Hot Right Now</span>
+        <div class="special-name">Philly Cheesesteak</div>
+        <div class="special-price">$18.99</div>
+      </div>
+    </div>
+    <div class="special-card reveal">
+      <div class="food-cell fc-pancake"><span class="em" style="font-size:5.5rem">🥞</span></div>
+      <div class="special-info">
+        <span class="special-label">🥞 Weekend Only</span>
+        <div class="special-name">Buttermilk Pancakes</div>
+        <div class="special-price">$11.99</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="section-header">
+    <span class="section-tag">What They Say</span>
+    <h2 class="section-title">Real <em>Reviews</em></h2>
+    <p class="section-sub">Don't take our word for it — here's what our guests think.</p>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Best smash burger I've had outside of NYC — and honestly, this one wins. The secret sauce is absolutely everything."</p>
+      <div class="reviewer">
+        <div class="avatar">JM</div>
+        <div><div class="reviewer-name">Jake Morrison</div><div class="reviewer-loc">Chicago, IL</div></div>
+      </div>
+    </div>
+    <div class="review-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"The BBQ ribs are out of this world. Fell right off the bone. I could taste 12 hours of love in every single bite."</p>
+      <div class="reviewer">
+        <div class="avatar">SR</div>
+        <div><div class="reviewer-name">Sarah Reynolds</div><div class="reviewer-loc">Austin, TX</div></div>
+      </div>
+    </div>
+    <div class="review-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"FoodGo is the only place that gets New York pizza right outside of NYC. The crust, the sauce — perfect every time."</p>
+      <div class="reviewer">
+        <div class="avatar">DT</div>
+        <div><div class="reviewer-name">Daniel Torres</div><div class="reviewer-loc">New York, NY</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner" id="contact">
+  <span class="cta-deco l">🍔</span>
+  <span class="cta-deco r">🌮</span>
+  <h2>Ready to Taste<br>America?</h2>
+  <p>Order online for pickup or delivery — hot and fresh, every time.</p>
+  <a href="#" class="btn-white">Order Now</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo">Food<span>Go</span></span>
+      <p>America's most iconic flavors, crafted with passion and served with pride. Come hungry, leave happy.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Menu</h4>
+      <ul>
+        <li><a href="#">Burgers</a></li><li><a href="#">Pizza</a></li>
+        <li><a href="#">BBQ</a></li><li><a href="#">Wings</a></li>
+        <li><a href="#">Desserts</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Visit Us</h4>
+      <ul>
+        <li><a href="#">123 Main Street</a></li>
+        <li><a href="#">New York, NY 10001</a></li>
+        <li><a href="#">Mon–Sun: 11am–11pm</a></li>
+        <li><a href="#">(212) 555-0198</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li><li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li><li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 FoodGo. All rights reserved.</p>
+    <div class="social-links">
+      <a href="#">IG</a><a href="#">TW</a><a href="#">FB</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.card-add').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.textContent = '✓';
+      this.style.background = '#2ecc71';
+      setTimeout(() => { this.textContent = '+'; this.style.background = ''; }, 1200);
+    });
+  });
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
